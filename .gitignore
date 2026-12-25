@@ -1,0 +1,38 @@
+# macOS and editors
+.DS_Store
+._*
+.idea/
+.vscode/
+
+# Python and test output
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+
+# Local settings, browser data and signing material
+.env
+.env.*
+cookies*.txt
+cookies*.json
+*.pem
+*.key
+*.p12
+*.crx
+folders.json
+*.sqlite3*
+*.lock
+*.log
+
+# Downloads and release bundles
+*.part
+*.ytdl
+*.mp4
+*.m4a
+*.webm
+*.mkv
+*.mov
+*.mp3
+*.zip
+/dist/

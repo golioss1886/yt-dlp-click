@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light dark;
+  --ink: #1b3229;
+  --muted: #50685b;
+  --line: #cdd8cd;
+  --paper: #f6f8f3;
+  --panel: #fff;
+  --accent: #225c43;
+  --on-accent: #fff;
+  --error: #a33d2a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #edf6ed;
+    --muted: #aac0b2;
+    --line: #3d5447;
+    --paper: #151f19;
+    --panel: #1c2b22;
+    --accent: #b5e5bc;
+    --on-accent: #13351f;
+    --error: #ffb5a5;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 15px/1.65 Inter, -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif;
+}
+main { max-width: 730px; margin: 0 auto; padding: 52px 26px; }
+header { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 650; }
+section { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 30px; }
+h1 { font-size: clamp(28px, 5vw, 38px); line-height: 1.2; margin: 0 0 12px; }
+p { color: var(--muted); margin: 0; }
+.actions { display: flex; gap: 10px; margin: 24px 0 20px; }
+button {
+  font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 8px;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line); cursor: pointer;
+}
+button:hover:enabled { border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button:disabled { opacity: .55; cursor: wait; }
+.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+ul { list-style: none; margin: 0; padding: 0; }
+li, #empty { padding: 15px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+li { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 8px; }
+li div { min-width: 0; overflow-wrap: anywhere; }
+li small { display: block; color: var(--muted); }
+li button { flex-shrink: 0; }
+#status { font-size: 13px; margin-top: 16px; overflow-wrap: anywhere; }
+[data-error="true"] { color: var(--error); }
+#login-title { margin: 0 0 8px; font-size: 21px; }
+label { display: block; margin: 16px 0 4px; font-weight: 600; }
+select { padding: 7px 12px; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+#login-status { font-size: 13px; margin-top: 8px; }

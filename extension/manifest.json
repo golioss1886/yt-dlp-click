@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "yt-dlp-click",
+  "version": "0.7.0",
+  "default_locale": "en",
+  "description": "__MSG_description__",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6BK4PUKP2XKcZQtToFTxemp1k2EWJPPO59lY19SEPCPXBxOoO7d+KC/R6bxB5eVNNUuJ/tohKe+iGQgeKy+0s01y/ZyH5u/ShxBUsACs8KhqCE3Uivm2RHRNBY2iIo9rauAwVGWqAOrSND3vV+OG3IX7VQUry4469v01rCGLK+2unFDKHJCoEQ+AoNrqc1rCnqfBw+2t0NXOAr7IKCVfmkqsUIeFAv26YhYpMo3MrdFTXfVKbrtEx1P6nGsM828bt3OKB5RXRXAtZ7urbeMRUKq3b4//kdegH6IzF00wPtwagR1wrWdQx5luDxXHLlJApvP37ha2Sv8ChvJHTxYfDwIDAQAB",
+  "minimum_chrome_version": "123",
+  "permissions": ["contextMenus", "nativeMessaging", "notifications", "storage", "activeTab", "scripting"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "__MSG_toolbarTitle__",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+  },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
+}

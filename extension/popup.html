@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title data-i18n="popupTitle"></title>
+  <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="popup.css">
+  <script src="i18n.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header>
+    <img src="icons/48.png" alt="" width="26" height="26">
+    <span>yt-dlp-click</span>
+    <button id="settings" data-i18n="settings"></button>
+  </header>
+  <main>
+    <section id="duplicate" aria-live="polite" hidden>
+      <h2 id="duplicate-title"></h2>
+      <button id="open-existing"></button>
+    </section>
+    <section id="active" aria-labelledby="active-title" hidden>
+      <h2 id="active-title" data-i18n="downloading"></h2>
+      <ul id="jobs"></ul>
+    </section>
+    <section data-i18n-aria="history">
+      <div class="section-heading">
+        <button id="show-recent" aria-pressed="true" aria-controls="recent" data-i18n="recent"></button>
+        <button id="show-failures" aria-pressed="false" aria-controls="failed"><span data-i18n="failures"></span> <span id="failure-count">0</span></button>
+        <button id="import" data-i18n="importFile"></button>
+      </div>
+      <div id="recent">
+        <ul id="history"></ul>
+        <p id="hint" data-i18n="loading"></p>
+      </div>
+      <div id="failed" hidden>
+        <ul id="failures" data-i18n-aria="failures" aria-live="polite"></ul>
+        <p id="no-failures" data-i18n="noFailures"></p>
+      </div>
+    </section>
+    <p id="error" role="alert" hidden></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Right-click in Chrome to download videos to a folder or subfolder on your Mac."
+  },
+  "toolbarTitle": {
+    "message": "yt-dlp-click · Downloads and recent videos"
+  }
+}

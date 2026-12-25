@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-i18n="settingsTitle"></title>
+  <link rel="icon" href="icons/32.png">
+  <link rel="stylesheet" href="options.css">
+  <script src="i18n.js" defer></script>
+  <script src="options.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><img src="icons/48.png" width="32" height="32" alt=""><span>yt-dlp-click</span></header>
+    <section aria-labelledby="folders-title">
+      <h1 id="folders-title" data-i18n="foldersTitle"></h1>
+      <p data-i18n="foldersIntro"></p>
+      <div class="actions">
+        <button id="add" class="primary" disabled data-i18n="addFolder"></button>
+        <button id="refresh" disabled data-i18n="refresh"></button>
+      </div>
+      <ul id="folders" data-i18n-aria="folderList"></ul>
+      <p id="empty" hidden data-i18n="noFolders"></p>
+      <p id="status" role="status" aria-live="polite" data-i18n="connecting"></p>
+    </section>
+    <section aria-labelledby="login-title">
+      <h2 id="login-title" data-i18n="loginTitle"></h2>
+      <p id="login-info" data-i18n="loginIntro"></p>
+      <label for="age-browser" data-i18n="age"></label>
+      <select id="age-browser" aria-describedby="login-info" disabled></select>
+      <label for="bot-browser" data-i18n="bot"></label>
+      <select id="bot-browser" aria-describedby="login-info" disabled></select>
+      <p id="login-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+</body>
+</html>
