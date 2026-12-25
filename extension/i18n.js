@@ -17,6 +17,8 @@ const messages = {
   firstFolder: ["Click Add folder below. Choose a local folder or a network share mounted in Finder.", "按下方的「新增資料夾」，選擇本機資料夾或 Finder 已掛載的網路磁碟。"],
   offlineFolders: ["Reconnect your drive in Finder and click Refresh, or add a different folder.", "請在 Finder 重新連接磁碟並按「重新整理」，或新增其他資料夾。"],
   firstDownload: ["Right-click a video page or link, choose yt-dlp-click and pick a folder. Pin the extension to see progress.", "在影片頁或連結按右鍵，選 yt-dlp-click 和目的地。釘選擴充功能即可查看進度。"],
+  denoOptional: ["Recommended for YouTube", "建議安裝以支援 YouTube"],
+  denoHint: ["Run install.command for Deno and YouTube support checks.", "請執行 install.command，檢查 Deno 與 YouTube 支援。"],
   mergeHint: ["Run install.command to add ffmpeg for merging audio and video.", "可執行 install.command 補裝 ffmpeg，以便合併影音。"],
   retry: ["Retry", "重新下載"],
   relocate: ["Change folder…", "更換資料夾…"],

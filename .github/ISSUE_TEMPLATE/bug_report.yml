@@ -1,0 +1,52 @@
+name: Bug report · 回報問題
+description: Report a reproducible problem with setup or downloading. 回報安裝或下載問題。
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove private information before submitting. Never attach browser cookies, full logs, signed URLs, private titles or folder paths.
+        請先移除個資，切勿上傳 Cookie、完整日誌、含憑證的網址、私人片名或資料夾路徑。
+  - type: input
+    id: version
+    attributes:
+      label: Extension version · 擴充套件版本
+      placeholder: "0.9.1"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment · 使用環境
+      description: "Include versions only. 僅填寫版本。"
+      value: |
+        macOS:
+        Chrome:
+        yt-dlp:
+        Python:
+        ffmpeg / Deno:
+    validations:
+      required: true
+  - type: dropdown
+    id: destination
+    attributes:
+      label: Destination · 目的地
+      options:
+        - Local folder · 本機
+        - External drive · 外接磁碟
+        - Mounted NAS · 網路磁碟
+        - Not applicable · 不適用
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · 重現步驟
+      description: "For site-specific issues, include the domain only. 網站相關問題請只提供網域。"
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual results · 預期和實際結果
+      description: "Include any redacted error message. 可附上遮蔽個資後的錯誤訊息。"
+    validations:
+      required: true

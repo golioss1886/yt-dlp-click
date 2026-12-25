@@ -2,9 +2,16 @@
 
 [English](README.md) · **繁體中文**
 
-macOS · Google Chrome · 0.9.0 Beta · [MIT](LICENSE)
+[![Beta 0.9.1](https://img.shields.io/badge/beta-0.9.1-225c43)](https://github.com/golioss1886/yt-dlp-click/releases/tag/v0.9.1)
+![macOS](https://img.shields.io/badge/macOS-Apple-354b44)
+![Chrome 123+](https://img.shields.io/badge/Chrome-123%2B-245991)
+[![MIT](https://img.shields.io/badge/license-MIT-225c43)](LICENSE)
 
-在 Chrome 的網頁或影片連結上按右鍵，選擇 Mac 上的目的地，交給本機的 [yt-dlp](https://github.com/yt-dlp/yt-dlp) 下載。常用的子資料夾可直接點選，也能存到 Finder 已掛載的 NAS。完成後，點工具列裡的片名即可播放。
+**按右鍵，選資料夾，下載時就完成分類。**
+
+直接把影片存到 Mac、外接磁碟或已掛載 NAS 的「影片／課程」。由本機的 [yt-dlp](https://github.com/yt-dlp/yt-dlp) 負責下載，在 Chrome 工具列就能查看進度、播放檔案，或重新下載失敗的影片。
+
+**[下載 macOS 安裝包 ↗](https://github.com/golioss1886/yt-dlp-click/releases/download/v0.9.1/yt-dlp-click-macos.zip)** · [安裝方式](#安裝) · [更新紀錄](CHANGELOG.md) · [隱私說明](PRIVACY.md#繁體中文)
 
 ![操作示意圖，從右鍵選單選取課程子資料夾，在工具列查看進度及播放近期影片](docs/workflow.gif)
 
@@ -16,16 +23,27 @@ macOS · Google Chrome · 0.9.0 Beta · [MIT](LICENSE)
 
 ## 安裝
 
-1. 使用 Google Chrome 123 以上版本。把專案解壓縮到固定位置，雙擊 **install.command**，或在專案目錄執行 `./install.command`。
-2. 安裝程式會檢查 Chrome、Python 3.9 以上版本、yt-dlp 和 ffmpeg。若已有 [Homebrew](https://brew.sh/)，可在提示時輸入 **y** 補裝缺少的工具，預設不安裝。接著會為目前的 macOS 使用者註冊並測試本機程式。
+1. 使用 Google Chrome 123 以上版本。把 **yt-dlp-click-macos.zip** 解壓縮到固定位置，雙擊 **install.command**，或在專案目錄執行 `./install.command`。
+2. 安裝程式會檢查 Chrome、Python 3.9 以上版本、yt-dlp、ffmpeg 和 Deno。若已有 [Homebrew](https://brew.sh/)，可在提示時輸入 **y** 補裝缺少的工具，預設不安裝。接著會為目前的 macOS 使用者註冊並測試本機程式。
 3. 開啟 `chrome://extensions`，啟用「開發人員模式」，點「載入未封裝項目」。選取 **extension** 資料夾，可按 **⇧⌘G** 貼上安裝程式列出的路徑。載入後請保留該資料夾。
 4. 首次載入會自動開啟設定頁。點「新增資料夾」，選擇本機資料夾或 Finder 已掛載的網路磁碟。從 Chrome 工具列釘選 **yt-dlp-click** 即可查看進度。
 
-**已安裝舊版？** 執行新版的 `./install.command`，再到 `chrome://extensions` 重新載入 yt-dlp-click 即可。無須移除或重新設定資料夾。
+**已安裝舊版？** 請在原專案位置更新檔案，確保 Chrome 仍載入同一個 extension 資料夾。執行新版的 `./install.command`，再到 `chrome://extensions` 重新載入 yt-dlp-click 即可。無須移除或重新設定資料夾。
 
 **只想檢查環境？** 執行 `./install.command --check` 可檢查 Chrome 標準安裝位置、工具、本機程式註冊和回應，不會修改設定。設定頁的檢查清單則可確認 Chrome 是否已連上本機程式及讀取目的地。
 
 若沒有 Homebrew，可自行安裝 [Python](https://www.python.org/downloads/macos/) 和 [yt-dlp](https://github.com/yt-dlp/yt-dlp#installation)。建議安裝 [ffmpeg](https://ffmpeg.org/download.html) 以合併分開的影音串流。補裝工具後請再次執行安裝程式。
+
+<details>
+<summary>校驗安裝包與處理 macOS 安全提示</summary>
+
+將 [SHA256SUMS.txt](https://github.com/golioss1886/yt-dlp-click/releases/download/v0.9.1/SHA256SUMS.txt) 與 ZIP 放在同一個資料夾。解壓縮前，在該資料夾執行 `shasum -a 256 -c SHA256SUMS.txt`。若校驗失敗，請停止安裝並重新下載兩個檔案。校驗碼用於比對檔案內容，無法證明發布者身分。
+
+安裝腳本未經 Apple 公證。若 macOS 阻擋執行，請先核對來源、檢視腳本並參閱 [Apple 安全提示說明](https://support.apple.com/zh-tw/102445)，保留系統安全防護。
+
+</details>
+
+**YouTube 支援**需要 JavaScript 執行環境及 EJS 元件。安裝程式會檢查 Deno 和本機 yt-dlp 回報的資訊，不會請求影片。若未偵測到元件，請參閱 [yt-dlp 官方 EJS 指南](https://github.com/yt-dlp/yt-dlp/wiki/EJS)。其他網站仍可能正常下載。
 
 ## 使用
 
@@ -100,6 +118,8 @@ NAS 離線時，可點「更換資料夾…」另選這次的下載位置。取�
 本機程式和資料夾清單位於 `~/Library/Application Support/yt-dlp-click/`。Chrome 的註冊檔位於 `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/local.yt_dlp_click.json`。解除安裝時可在 Chrome 移除擴充套件，並在 Finder 移除上述程式目錄與註冊檔。
 
 移除本機程式目錄也會刪除資料夾設定和近期影片紀錄，下載到其他位置的影音檔會保留。
+
+[回報問題](https://github.com/golioss1886/yt-dlp-click/issues/new?template=bug_report.yml)時請附上版本與遮蔽個資後的錯誤訊息，切勿附上 Cookie 或私人網址。
 
 ## 測試
 

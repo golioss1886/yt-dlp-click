@@ -1,7 +1,7 @@
 #!/bin/zsh
 set -eu
 cd -- "${0:A:h}"
-export PATH="${PATH}:/opt/homebrew/bin:/usr/local/bin:${HOME}/.local/bin"
+export PATH="${PATH}:/opt/homebrew/bin:/usr/local/bin:${HOME}/.local/bin:${HOME}/.deno/bin"
 if (( $# > 1 )) || [[ $# == 1 && "$1" != --check ]]; then
   print -u2 'Usage: ./install.command [--check]'
   exit 2

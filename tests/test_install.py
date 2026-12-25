@@ -21,7 +21,7 @@ class SetupTests(unittest.TestCase):
         self.app = self.support / "yt-dlp-click"
         self.bin = self.home / "tools"
         self.bin.mkdir()
-        for name in ("yt-dlp", "ffmpeg"):
+        for name in ("yt-dlp", "ffmpeg", "deno"):
             tool = self.bin / name
             tool.write_text("#!/bin/sh\nexit 1\n")
             tool.chmod(0o700)
@@ -62,9 +62,24 @@ class SetupTests(unittest.TestCase):
             install.dependencies(False)
             run.assert_called_once_with(["brew", "install", "ffmpeg"])
 
+    def test_youtube_check_reports_versions_without_exposing_debug_logs(self):
+        with patch.object(install.subprocess, "run") as run:
+            run.return_value.stderr = ("[debug] Proxy map: private-value\n"
+                                       "[debug] JS runtimes: deno-2.7.3\n"
+                                       "[debug] Optional libraries: certifi-1, yt_dlp_ejs-0.8.0\n")
+            install.check_youtube("/bin/yt-dlp", str(self.bin))
+            self.assertIn("2.7.3", self.output.getvalue())
+            self.assertIn("0.8.0", self.output.getvalue())
+            self.assertNotIn("private-value", self.output.getvalue())
+            self.assertNotIn("--cookies-from-browser", run.call_args.args[0])
+            run.side_effect = subprocess.TimeoutExpired("yt-dlp", 8)
+            install.check_youtube("/bin/yt-dlp", str(self.bin))
+            self.assertIn("wiki/EJS", self.output.getvalue())
+
     def test_native_retry_round_trip_with_duplicate_detection(self):
         tool = self.bin / "yt-dlp"
         tool.write_text("""#!/bin/sh
+case "$*" in *--simulate*) exit 2 ;; esac
 echo 'YDC_CHECK ["youtube","AbCdE_f-123","https://example.org","Demo [AbCdE_f-123].mp4","Demo"]'
 read -r decision
 case "$decision" in

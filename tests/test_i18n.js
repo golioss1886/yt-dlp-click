@@ -69,7 +69,7 @@ test("setup guides a first install, an offline drive and a ready installation", 
     }
   };
   const version = JSON.parse(read("manifest.json")).version;
-  let state = { ok: true, folders: [], binary: "/bin/yt-dlp", python: "3.12", ffmpeg: "/bin/ffmpeg" };
+  let state = { ok: true, folders: [], binary: "/bin/yt-dlp", python: "3.12", deno: "/bin/deno", ffmpeg: "/bin/ffmpeg" };
   const chrome = {
     runtime: { getManifest: () => ({ version }), sendMessage: async () => state },
     i18n: { getUILanguage: () => "en-US" },
@@ -92,6 +92,10 @@ test("setup guides a first install, an offline drive and a ready installation", 
   await refresh();
   assert.match(step(), /Right-click/);
   assert.equal(document.querySelector("details").open, false);
+  state.deno = null;
+  await refresh();
+  assert.match(step(), /Deno/);
+  assert.equal(document.querySelector("details").open, true);
   state.ffmpeg = null;
   await refresh();
   assert.match(step(), /ffmpeg/);

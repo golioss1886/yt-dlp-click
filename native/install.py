@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import plistlib
+import re
 import shlex
 import shutil
 import struct
@@ -52,7 +53,7 @@ def check_chrome(minimum):
 
 
 def dependencies(check_only):
-    missing = [name for name in ("yt-dlp", "ffmpeg") if not shutil.which(name)]
+    missing = [name for name in ("yt-dlp", "ffmpeg", "deno") if not shutil.which(name)]
     if missing:
         print(tr("缺少工具，可執行", "Missing tools. Run"), "brew install", *missing)
         if not shutil.which("brew"):
@@ -67,10 +68,36 @@ def dependencies(check_only):
                 result = subprocess.run(["brew", "install", *missing])
                 if result.returncode:
                     print(tr("安裝未完成，請查看上方訊息。", "Installation incomplete. See the output above."))
-    for name in ("yt-dlp", "ffmpeg"):
+    for name, note in (
+        ("yt-dlp", tr("必需", "required")),
+        ("ffmpeg", tr("建議安裝以合併影音", "recommended for merging streams")),
+        ("deno", tr("建議安裝以支援 YouTube", "recommended for YouTube")),
+    ):
         executable = shutil.which(name)
-        note = tr("必需", "required") if name == "yt-dlp" else tr("建議安裝以合併影音", "recommended for merging streams")
         report(name, executable or note, bool(executable))
+
+
+def check_youtube(binary, path):
+    # Probe the installed yt-dlp (which may use a different Python). With no URL,
+    # it prints its environment before exiting with a missing-URL error. Never
+    # expose the full debug log, which can include proxy and filesystem details.
+    try:
+        result = subprocess.run(
+            [binary, "--ignore-config", "--no-plugin-dirs", "--color", "never", "--verbose", "--simulate"],
+            env={**os.environ, "PATH": path}, stdin=subprocess.DEVNULL, capture_output=True,
+            timeout=8, text=True, errors="replace")
+        output = result.stderr
+    except (OSError, subprocess.TimeoutExpired):
+        output = ""
+    runtime = re.search(r"(?m)^\[debug\] JS runtimes:.*?\bdeno-([0-9.]+)", output)
+    ejs = re.search(r"(?m)^\[debug\] Optional libraries:.*?\byt_dlp_ejs-([0-9.]+)", output)
+    unknown = tr("未偵測到", "not detected")
+    report("YouTube · Deno", runtime[1] if runtime else unknown, bool(runtime))
+    report("YouTube · yt-dlp-ejs", ejs[1] if ejs else unknown, bool(ejs))
+    if not (runtime and ejs):
+        print(tr("部分 YouTube 影片可能無法下載。請確認 Deno 及 yt-dlp 的 EJS 安裝方式。",
+                 "Some YouTube downloads may fail. Check Deno and the EJS setup for your yt-dlp installation."))
+        print("  https://github.com/yt-dlp/yt-dlp/wiki/EJS")
 
 
 def probe(launcher):
@@ -138,6 +165,7 @@ def install(check_only=False):
         print(tr("請確認 yt-dlp 已安裝，再執行 ./install.command",
                  "Check that yt-dlp is installed, then run ./install.command."))
         return 1
+    check_youtube(status["binary"], path)
     if not status.get("ffmpeg"):
         print(tr("本機程式找不到 ffmpeg，部分影音無法合併。", "The helper cannot find ffmpeg. Some streams may not merge."))
     if check_only:

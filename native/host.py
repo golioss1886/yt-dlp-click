@@ -518,7 +518,7 @@ def handle(request, emit):
 
 def environment():
     return {"binary": shutil.which("yt-dlp"), "ffmpeg": shutil.which("ffmpeg"),
-            "python": sys.version.split()[0], "helperVersion": "0.9.0"}
+            "deno": shutil.which("deno"), "python": sys.version.split()[0], "helperVersion": "0.9.1"}
 
 
 def dispatch(request, emit):

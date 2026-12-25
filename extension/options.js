@@ -69,6 +69,7 @@ function showSetup(state) {
     ["Python", state?.python, state?.python],
     ["yt-dlp", state?.binary, state?.binary],
     ["ffmpeg", state?.ffmpeg || t("checkOptional"), state?.ffmpeg],
+    ["Deno", state?.deno || t("denoOptional"), state?.deno],
     [t("foldersTitle"), available.length ? available[0].path :
       t(state?.folders.length ? "checkOffline" : "checkFolder"), available.length]
   ];
@@ -78,14 +79,17 @@ function showSetup(state) {
     const detail = document.createElement("dd");
     term.textContent = name;
     detail.textContent = (ok ? "✓  " : "–  ") + (value || t("checkMissing"));
-    detail.dataset.error = String(!ok && name !== "ffmpeg");
+    detail.dataset.error = String(!ok && !["ffmpeg", "Deno"].includes(name));
     checks.append(term, detail);
   }
   const step = !current ? "helperUpdate" : !state.binary ? "installTools" :
     !state.folders.length ? "firstFolder" : !available.length ? "offlineFolders" : "firstDownload";
   document.querySelector("#setup-title").textContent = t(ready ? "ready" : "setupCheck");
-  document.querySelector("#next-step").textContent = t(step) + (ready && !state.ffmpeg ? " " + t("mergeHint") : "");
-  panel.querySelector("details").open = !ready || !state.ffmpeg;
+  const hints = [t(step)];
+  if (ready && !state.ffmpeg) hints.push(t("mergeHint"));
+  if (ready && !state.deno) hints.push(t("denoHint"));
+  document.querySelector("#next-step").textContent = hints.join(" ");
+  panel.querySelector("details").open = !ready || !state.ffmpeg || !state.deno;
   panel.hidden = false;
 }
 

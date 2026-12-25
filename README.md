@@ -2,9 +2,16 @@
 
 **English** · [繁體中文](README.zh-TW.md)
 
-macOS · Google Chrome · 0.9.0 Beta · [MIT](LICENSE)
+[![Beta 0.9.1](https://img.shields.io/badge/beta-0.9.1-225c43)](https://github.com/golioss1886/yt-dlp-click/releases/tag/v0.9.1)
+![macOS](https://img.shields.io/badge/macOS-Apple-354b44)
+![Chrome 123+](https://img.shields.io/badge/Chrome-123%2B-245991)
+[![MIT](https://img.shields.io/badge/license-MIT-225c43)](LICENSE)
 
-Right-click a video page or link in Chrome and choose where to save it. Send a lecture straight to a course folder on a mounted NAS, follow the download in the toolbar, then click the title to play it. Your Mac runs [yt-dlp](https://github.com/yt-dlp/yt-dlp) locally.
+**Right-click. Pick a folder. Done.**
+
+Save a video straight to `Videos/Courses` on your Mac, external drive or mounted NAS. [yt-dlp](https://github.com/yt-dlp/yt-dlp) runs locally. Follow progress in Chrome, play the finished file or retry a failed download without leaving the page.
+
+**[Download for macOS ↗](https://github.com/golioss1886/yt-dlp-click/releases/download/v0.9.1/yt-dlp-click-macos.zip)** · [Installation](#install-on-macos) · [What's new](CHANGELOG.md) · [Privacy](PRIVACY.md)
 
 ![Choose a subfolder from the context menu, watch the download progress and play the saved video](docs/workflow.gif)
 
@@ -16,16 +23,27 @@ Only download content you have permission to save. Follow the source site's term
 
 ## Install on macOS
 
-1. Use Google Chrome 123 or later. Extract the project to a permanent folder, then double-click **install.command** in Finder. You can also run `./install.command` from that folder in Terminal.
-2. Review the checks for Chrome, Python 3.9+, yt-dlp and ffmpeg. If [Homebrew](https://brew.sh/) is available, type **y** when prompted to install missing tools. The default is **no**. The installer registers and tests the helper for your macOS account.
+1. Use Google Chrome 123 or later. Extract **yt-dlp-click-macos.zip** to a permanent folder, then double-click **install.command** in Finder. You can also run `./install.command` from that folder in Terminal.
+2. Review the checks for Chrome, Python 3.9+, yt-dlp, ffmpeg and Deno. If [Homebrew](https://brew.sh/) is available, type **y** when prompted to install missing tools. The default is **no**. The installer registers and tests the helper for your macOS account.
 3. Open `chrome://extensions` → **Developer mode** → **Load unpacked**. Select the **extension** directory. Press **⇧⌘G** in the picker to paste the path printed by the installer. Keep the folder in place.
 4. **Settings** opens on first install. Click **Add folder** and pick a local folder or a network drive mounted in Finder. Pin **yt-dlp-click** to see progress.
 
-**Already installed?** Run the updated `./install.command`, then reload yt-dlp-click in `chrome://extensions`. No need to remove it or reconfigure folders.
+**Already installed?** Update the files in the original project location so Chrome keeps loading the same extension directory. Run the updated `./install.command`, then reload yt-dlp-click in `chrome://extensions`. No need to remove it or reconfigure folders.
 
 **Check without changing anything** with `./install.command --check`. This checks the standard Chrome installation paths, tool availability, registration and helper response. The setup checklist in Settings confirms Chrome can reach the helper and read a destination.
 
 Without Homebrew, install [Python](https://www.python.org/downloads/macos/) and [yt-dlp](https://github.com/yt-dlp/yt-dlp#installation) manually as needed. [ffmpeg](https://ffmpeg.org/download.html) is recommended for merging separate video and audio streams. Run the installer again after adding tools.
+
+<details>
+<summary>Verify the ZIP and handle macOS security prompts</summary>
+
+Save [SHA256SUMS.txt](https://github.com/golioss1886/yt-dlp-click/releases/download/v0.9.1/SHA256SUMS.txt) beside the ZIP. In that directory run `shasum -a 256 -c SHA256SUMS.txt` before extracting. If it fails, stop and download both files again. A checksum checks file integrity. It does not authenticate the publisher.
+
+The ZIP contains a shell installer without Apple notarization. If macOS blocks it, verify the source and inspect the script before deciding whether to proceed. See [Apple’s guidance](https://support.apple.com/en-us/102445). Keep macOS security protections enabled.
+
+</details>
+
+**YouTube support** depends on a JavaScript runtime and EJS components. The installer looks for Deno and checks what your copy of yt-dlp reports without requesting a video. If either is missing, see [yt-dlp’s EJS guide](https://github.com/yt-dlp/yt-dlp/wiki/EJS). Other sites may still work.
 
 ## Save a video
 
@@ -85,6 +103,8 @@ To uninstall, remove the extension from Chrome. Remove the registration file and
 
 - `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/local.yt_dlp_click.json`
 - `~/Library/Application Support/yt-dlp-click/`
+
+[Report a bug](https://github.com/golioss1886/yt-dlp-click/issues/new?template=bug_report.yml) with your versions and a redacted error. Never attach cookies or private URLs.
 
 ## Tests
 
