@@ -368,7 +368,10 @@ chrome.notifications.onClicked.addListener((notificationId) => {
   requestHost({ action: "open", id: Number(match[1]) }).catch((error) => notify(t("openFailed"), error.message));
   chrome.notifications.clear(notificationId);
 });
-chrome.runtime.onInstalled.addListener(() => refreshMenus().catch(console.warn));
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  refreshMenus().catch(console.warn);
+  if (reason === "install") chrome.runtime.openOptionsPage().catch(console.warn);
+});
 chrome.runtime.onStartup.addListener(() => refreshMenus().catch(console.warn));
 
 chrome.runtime.onMessage.addListener((request, sender, respond) => {

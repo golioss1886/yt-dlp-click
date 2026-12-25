@@ -53,3 +53,50 @@ test("localized manifest entries exist for both Chinese locales and the English 
     }
   }
 });
+
+test("setup guides a first install, an offline drive and a ready installation", async () => {
+  const nodes = new Map();
+  const document = {
+    documentElement: {},
+    querySelectorAll: () => [],
+    createElement: () => ({ dataset: {}, setAttribute() {}, append() {} }),
+    querySelector(selector) {
+      if (!nodes.has(selector)) nodes.set(selector, {
+        dataset: {}, append() {}, add() {}, replaceChildren() {},
+        querySelector: (child) => document.querySelector(child)
+      });
+      return nodes.get(selector);
+    }
+  };
+  const version = JSON.parse(read("manifest.json")).version;
+  let state = { ok: true, folders: [], binary: "/bin/yt-dlp", python: "3.12", ffmpeg: "/bin/ffmpeg" };
+  const chrome = {
+    runtime: { getManifest: () => ({ version }), sendMessage: async () => state },
+    i18n: { getUILanguage: () => "en-US" },
+    storage: { local: { get: async () => ({}) } }
+  };
+  const context = vm.createContext({ document, chrome, Option: class {} });
+  vm.runInContext(read("i18n.js"), context);
+  vm.runInContext(read("options.js"), context);
+  const refresh = () => context.run({ action: "list" });
+  const step = () => document.querySelector("#next-step").textContent;
+  await refresh();
+  assert.match(step(), /install.command/);
+  state.helperVersion = version;
+  await refresh();
+  assert.match(step(), /Add folder/);
+  state.folders = [{ name: "NAS", path: "/Volumes/Example", available: false }];
+  await refresh();
+  assert.match(step(), /Reconnect/);
+  state.folders[0].available = true;
+  await refresh();
+  assert.match(step(), /Right-click/);
+  assert.equal(document.querySelector("details").open, false);
+  state.ffmpeg = null;
+  await refresh();
+  assert.match(step(), /ffmpeg/);
+  assert.equal(document.querySelector("details").open, true);
+  state = { ok: false, error: "No connection" };
+  await refresh();
+  assert.match(step(), /install.command/);
+});

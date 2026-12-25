@@ -2,7 +2,7 @@
 
 [English](README.md) · **繁體中文**
 
-macOS · Google Chrome · 0.8.0 Beta · [MITNC-1.0](LICENSE)
+macOS · Google Chrome · 0.9.0 Beta · [MITNC-1.0](LICENSE)
 
 在 Chrome 的網頁或影片連結上按右鍵，選擇 Mac 上的目的地，交給本機的 [yt-dlp](https://github.com/yt-dlp/yt-dlp) 下載。常用的子資料夾可直接點選，也能存到 Finder 已掛載的 NAS。完成後，點工具列裡的片名即可播放。
 
@@ -16,10 +16,16 @@ macOS · Google Chrome · 0.8.0 Beta · [MITNC-1.0](LICENSE)
 
 ## 安裝
 
-1. 準備 Google Chrome 123 以上、Python 3.9 以上及 yt-dlp。ffmpeg 可用來合併分開的影像與音訊。使用 Homebrew 時可執行 `brew install python yt-dlp ffmpeg` 補齊工具。
-2. 將專案放在固定位置，解壓縮後保留整個目錄。在 Finder 雙擊專案裡的 `install.command`，或在此目錄執行 `./install.command`。它會替目前的 macOS 使用者註冊本機程式。
-3. 在 Chrome 開啟 `chrome://extensions`，開啟「開發人員模式」，點「載入未封裝項目」，選擇專案內的 **extension** 資料夾。
-4. 從 Chrome 工具列的拼圖選單釘選 **yt-dlp-click**。點它的圖示 →「設定」→「新增資料夾」。每個選取的資料夾都會成為一個右鍵選單入口。
+1. 使用 Google Chrome 123 以上版本。把專案解壓縮到固定位置，雙擊 **install.command**，或在專案目錄執行 `./install.command`。
+2. 安裝程式會檢查 Chrome、Python 3.9 以上版本、yt-dlp 和 ffmpeg。若已有 [Homebrew](https://brew.sh/)，可在提示時輸入 **y** 補裝缺少的工具，預設不安裝。接著會為目前的 macOS 使用者註冊並測試本機程式。
+3. 開啟 `chrome://extensions`，啟用「開發人員模式」，點「載入未封裝項目」。選取 **extension** 資料夾，可按 **⇧⌘G** 貼上安裝程式列出的路徑。載入後請保留該資料夾。
+4. 首次載入會自動開啟設定頁。點「新增資料夾」，選擇本機資料夾或 Finder 已掛載的網路磁碟。從 Chrome 工具列釘選 **yt-dlp-click** 即可查看進度。
+
+**已安裝舊版？** 執行新版的 `./install.command`，再到 `chrome://extensions` 重新載入 yt-dlp-click 即可。無須移除或重新設定資料夾。
+
+**只想檢查環境？** 執行 `./install.command --check` 可檢查 Chrome 標準安裝位置、工具、本機程式註冊和回應，不會修改設定。設定頁的檢查清單則可確認 Chrome 是否已連上本機程式及讀取目的地。
+
+若沒有 Homebrew，可自行安裝 [Python](https://www.python.org/downloads/macos/) 和 [yt-dlp](https://github.com/yt-dlp/yt-dlp#installation)。建議安裝 [ffmpeg](https://ffmpeg.org/download.html) 以合併分開的影音串流。補裝工具後請再次執行安裝程式。
 
 ## 使用
 

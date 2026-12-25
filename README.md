@@ -2,7 +2,7 @@
 
 **English** · [繁體中文](README.zh-TW.md)
 
-macOS · Google Chrome · 0.8.0 Beta · [MITNC-1.0](LICENSE)
+macOS · Google Chrome · 0.9.0 Beta · [MITNC-1.0](LICENSE)
 
 Right-click a video page or link in Chrome and choose where to save it. Send a lecture straight to a course folder on a mounted NAS, follow the download in the toolbar, then click the title to play it. Your Mac runs [yt-dlp](https://github.com/yt-dlp/yt-dlp) locally.
 
@@ -16,10 +16,16 @@ Only download content you have permission to save. Follow the source site's term
 
 ## Install on macOS
 
-1. Install Google Chrome 123 or later, Python 3.9 or later and yt-dlp. Install ffmpeg to merge separate audio and video streams. With Homebrew, run `brew install python yt-dlp ffmpeg`.
-2. Extract the project to a permanent location. Double-click `install.command` in Finder or run `./install.command` from the project directory. This registers the local helper for your macOS account.
-3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the **extension** folder. Keep this folder in place.
-4. Pin **yt-dlp-click** in Chrome. Click the toolbar icon, then **Settings** → **Add folder**. Choose a local folder or a network share already mounted in Finder.
+1. Use Google Chrome 123 or later. Extract the project to a permanent folder, then double-click **install.command** in Finder. You can also run `./install.command` from that folder in Terminal.
+2. Review the checks for Chrome, Python 3.9+, yt-dlp and ffmpeg. If [Homebrew](https://brew.sh/) is available, type **y** when prompted to install missing tools. The default is **no**. The installer registers and tests the helper for your macOS account.
+3. Open `chrome://extensions` → **Developer mode** → **Load unpacked**. Select the **extension** directory. Press **⇧⌘G** in the picker to paste the path printed by the installer. Keep the folder in place.
+4. **Settings** opens on first install. Click **Add folder** and pick a local folder or a network drive mounted in Finder. Pin **yt-dlp-click** to see progress.
+
+**Already installed?** Run the updated `./install.command`, then reload yt-dlp-click in `chrome://extensions`. No need to remove it or reconfigure folders.
+
+**Check without changing anything** with `./install.command --check`. This checks the standard Chrome installation paths, tool availability, registration and helper response. The setup checklist in Settings confirms Chrome can reach the helper and read a destination.
+
+Without Homebrew, install [Python](https://www.python.org/downloads/macos/) and [yt-dlp](https://github.com/yt-dlp/yt-dlp#installation) manually as needed. [ffmpeg](https://ffmpeg.org/download.html) is recommended for merging separate video and audio streams. Run the installer again after adding tools.
 
 ## Save a video
 

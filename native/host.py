@@ -516,6 +516,11 @@ def handle(request, emit):
         _language.reset(token)
 
 
+def environment():
+    return {"binary": shutil.which("yt-dlp"), "ffmpeg": shutil.which("ffmpeg"),
+            "python": sys.version.split()[0], "helperVersion": "0.9.0"}
+
+
 def dispatch(request, emit):
     action = request.get("action")
     if action == "recent":
@@ -526,8 +531,10 @@ def dispatch(request, emit):
     if action == "open":
         open_video(request.get("id"))
         return {}
+    if action == "status":
+        return environment()
     if action == "list":
-        return {"folders": [describe_folder(p) for p in roots()], "binary": shutil.which("yt-dlp")}
+        return {"folders": [describe_folder(p) for p in roots()], **environment()}
     if action == "add":
         picked = pick_folder()
         if picked is not None:

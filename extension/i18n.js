@@ -4,6 +4,20 @@ const isChinese = /^zh(?:[-_]|$)/i.test(chrome.i18n.getUILanguage());
 const uiLanguage = isChinese ? "zh-TW" : "en";
 
 const messages = {
+  setupCheck: ["Setup checklist", "首次使用檢查"],
+  ready: ["Ready to download", "已可開始下載"],
+  helperName: ["Local helper", "本機程式"],
+  checkMissing: ["Not found", "未找到"],
+  checkVersion: ["Update required", "需要更新"],
+  checkOptional: ["Optional · needed to merge streams", "選用，合併影音時需要"],
+  checkFolder: ["Choose a destination", "請選擇目的地"],
+  checkOffline: ["Reconnect the drive", "請重新連接磁碟"],
+  helperUpdate: ["Run install.command from this version, then click Refresh.", "請執行這個版本的 install.command，然後按「重新整理」。"],
+  installTools: ["Run install.command to set up yt-dlp, then click Refresh.", "請執行 install.command 安裝 yt-dlp，然後按「重新整理」。"],
+  firstFolder: ["Click Add folder below. Choose a local folder or a network share mounted in Finder.", "按下方的「新增資料夾」，選擇本機資料夾或 Finder 已掛載的網路磁碟。"],
+  offlineFolders: ["Reconnect your drive in Finder and click Refresh, or add a different folder.", "請在 Finder 重新連接磁碟並按「重新整理」，或新增其他資料夾。"],
+  firstDownload: ["Right-click a video page or link, choose yt-dlp-click and pick a folder. Pin the extension to see progress.", "在影片頁或連結按右鍵，選 yt-dlp-click 和目的地。釘選擴充功能即可查看進度。"],
+  mergeHint: ["Run install.command to add ffmpeg for merging audio and video.", "可執行 install.command 補裝 ffmpeg，以便合併影音。"],
   retry: ["Retry", "重新下載"],
   relocate: ["Change folder…", "更換資料夾…"],
   retryAll: ["Retry all", "全部重試"],

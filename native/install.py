@@ -1,11 +1,15 @@
 """Install the current user's Google Chrome native messaging host."""
 
+import argparse
 import base64
 import hashlib
 import json
 import os
+import plistlib
 import shlex
 import shutil
+import struct
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -23,7 +27,64 @@ def write_file(path, data, mode):
     os.replace(tmp.name, path)
 
 
-def install():
+def tr(zh, en):
+    language = os.getenv("LC_ALL") or os.getenv("LC_MESSAGES") or os.getenv("LANG", "")
+    return zh if language.lower().startswith("zh") else en
+
+
+def report(label, detail, ok):
+    print(f"  {'✓' if ok else '–'} {label}    {detail}", flush=True)
+
+
+def check_chrome(minimum):
+    for directory in (Path("/Applications"), Path.home() / "Applications"):
+        plist = directory / "Google Chrome.app/Contents/Info.plist"
+        try:
+            version = plistlib.loads(plist.read_bytes())["CFBundleShortVersionString"]
+            ok = int(version.split(".")[0]) >= int(minimum)
+        except (OSError, KeyError, ValueError, plistlib.InvalidFileException):
+            continue
+        report("Google Chrome", version if ok else f"{version} → {minimum}+", ok)
+        return ok
+    report("Google Chrome", tr("請確認安裝位置或安裝", "Check location or install") +
+           f" {minimum}+ · https://www.google.com/chrome/", False)
+    return False
+
+
+def dependencies(check_only):
+    missing = [name for name in ("yt-dlp", "ffmpeg") if not shutil.which(name)]
+    if missing:
+        print(tr("缺少工具，可執行", "Missing tools. Run"), "brew install", *missing)
+        if not shutil.which("brew"):
+            print(tr("也可手動安裝。Homebrew 官網", "Manual installation is also supported. Homebrew"), "https://brew.sh/")
+        elif not check_only and sys.stdin.isatty():
+            prompt = tr("用 Homebrew 安裝上列工具？", "Install the listed tools with Homebrew?")
+            try:
+                accepted = input(prompt + " [y/N] ").strip().lower() in ("y", "yes")
+            except EOFError:
+                accepted = False
+            if accepted:
+                result = subprocess.run(["brew", "install", *missing])
+                if result.returncode:
+                    print(tr("安裝未完成，請查看上方訊息。", "Installation incomplete. See the output above."))
+    for name in ("yt-dlp", "ffmpeg"):
+        executable = shutil.which(name)
+        note = tr("必需", "required") if name == "yt-dlp" else tr("建議安裝以合併影音", "recommended for merging streams")
+        report(name, executable or note, bool(executable))
+
+
+def probe(launcher):
+    # Exercise the same framed JSON protocol as Chrome without touching the NAS.
+    data = b'{"action":"status"}'
+    result = subprocess.run([str(launcher)], input=struct.pack("=I", len(data)) + data,
+                            capture_output=True, timeout=10, check=True)
+    raw = result.stdout
+    if len(raw) < 4 or struct.unpack("=I", raw[:4])[0] != len(raw) - 4:
+        raise ValueError("Invalid native response")
+    return json.loads(raw[4:])
+
+
+def install(check_only=False):
     support = Path.home() / "Library/Application Support"
     app_dir = support / "yt-dlp-click"
     hosts = support / "Google/Chrome/NativeMessagingHosts"
@@ -31,11 +92,13 @@ def install():
     digest = hashlib.sha256(base64.b64decode(manifest["key"])).hexdigest()[:32]
     extension_id = digest.translate(str.maketrans("0123456789abcdef", "abcdefghijklmnop"))
 
+    print("yt-dlp-click  " + manifest["version"] + ("  ·  " + tr("僅檢查", "Check only") if check_only else ""))
+    chrome_ok = check_chrome(manifest["minimum_chrome_version"])
+    report("Python", sys.version.split()[0], True)
+    dependencies(check_only)
     host = app_dir / "host.py"
     launcher = app_dir / "launch"
-    write_file(host, (PROJECT / "native/host.py").read_bytes(), 0o600)
     plugin = Path("plugins/click/yt_dlp_plugins/postprocessor/click_check.py")
-    write_file(app_dir / plugin, (PROJECT / "native" / plugin).read_bytes(), 0o600)
     directories = []
     for name in ("yt-dlp", "ffmpeg", "deno", "node"):
         executable = shutil.which(name)
@@ -45,7 +108,6 @@ def install():
                         "/usr/bin", "/bin", "/usr/sbin", "/sbin"])
     path = ":".join(dict.fromkeys(directories))
     script = f"#!/bin/sh\nexport PATH={shlex.quote(path)}\nexec {shlex.quote(sys.executable)} -I {shlex.quote(str(host))}\n"
-    write_file(launcher, script.encode(), 0o700)
     registration = {
         "name": HOST_NAME,
         "description": "yt-dlp-click for macOS",
@@ -53,13 +115,53 @@ def install():
         "type": "stdio",
         "allowed_origins": [f"chrome-extension://{extension_id}/"],
     }
-    write_file(hosts / (HOST_NAME + ".json"), json.dumps(registration, indent=2).encode(), 0o600)
-    print("本機程式已安裝。請在 Chrome 的 chrome://extensions 開啟開發人員模式，")
-    print("點「載入未封裝項目」並選擇：", PROJECT / "extension")
-    print("接著點 yt-dlp-click 的擴充功能圖示 → 設定，新增下載資料夾。")
-    if not shutil.which("yt-dlp"):
-        print("尚未找到 yt-dlp。使用 Homebrew 可執行：brew install yt-dlp ffmpeg")
+    registration_path = hosts / (HOST_NAME + ".json")
+    files = {
+        host: (PROJECT / "native/host.py").read_bytes(),
+        app_dir / plugin: (PROJECT / "native" / plugin).read_bytes(),
+    }
+    if not check_only:
+        for target, data in files.items():
+            write_file(target, data, 0o600)
+        write_file(launcher, script.encode(), 0o700)
+        write_file(registration_path, json.dumps(registration, indent=2).encode(), 0o600)
+
+    if (not launcher.is_file() or not registration_path.is_file()
+            or any(not target.is_file() or target.read_bytes() != data for target, data in files.items())
+            or json.loads(registration_path.read_text()) != registration):
+        report("Native Messaging", tr("請重新執行 ./install.command", "Run ./install.command"), False)
+        return 1
+    status = probe(launcher)
+    ready = status.get("ok") and status.get("helperVersion") == manifest["version"]
+    report("Native Messaging", status.get("helperVersion") if ready else tr("需更新", "Update needed"), ready)
+    if not ready or not status.get("binary"):
+        print(tr("請確認 yt-dlp 已安裝，再執行 ./install.command",
+                 "Check that yt-dlp is installed, then run ./install.command."))
+        return 1
+    if not status.get("ffmpeg"):
+        print(tr("本機程式找不到 ffmpeg，部分影音無法合併。", "The helper cannot find ffmpeg. Some streams may not merge."))
+    if check_only:
+        return 0 if chrome_ok else 1
+    print(tr("""
+下一步
+1. 在 Chrome 開啟 chrome://extensions，開啟「開發人員模式」。
+2. 按「載入未封裝項目」，選下方資料夾。按 ⇧⌘G 可貼上完整路徑。""",
+             """
+Next steps
+1. Open chrome://extensions and enable Developer mode.
+2. Click Load unpacked. Use ⇧⌘G to paste the folder path below."""))
+    print("   ", PROJECT / "extension")
+    print(tr("3. 在自動開啟的設定頁按「新增資料夾」，接著就能在影片頁按右鍵下載。",
+             "3. Click Add folder on the Settings page that opens. Then right-click a video page to download."))
+    print(tr("已從此位置載入？只需在擴充功能頁重新載入 yt-dlp-click。",
+             "Already loaded from this location? Just reload yt-dlp-click on the extensions page."))
+    return 0
 
 
 if __name__ == "__main__":
-    install()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true", help="Inspect the current installation without changing it")
+    try:
+        sys.exit(install(parser.parse_args().check))
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        sys.exit(tr("安裝檢查失敗，請重新執行 ./install.command。", "Setup check failed. Run ./install.command again. ") + str(error))

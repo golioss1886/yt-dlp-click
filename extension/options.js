@@ -58,6 +58,37 @@ function render(folders) {
   }
 }
 
+function showSetup(state) {
+  const panel = document.querySelector("#setup");
+  const checks = document.querySelector("#checks");
+  const current = state?.helperVersion === chrome.runtime.getManifest().version;
+  const available = state?.folders.filter((folder) => folder.available) || [];
+  const ready = current && state.binary && available.length > 0;
+  const rows = [
+    [t("helperName"), current ? state.helperVersion : t(state ? "checkVersion" : "checkMissing"), current],
+    ["Python", state?.python, state?.python],
+    ["yt-dlp", state?.binary, state?.binary],
+    ["ffmpeg", state?.ffmpeg || t("checkOptional"), state?.ffmpeg],
+    [t("foldersTitle"), available.length ? available[0].path :
+      t(state?.folders.length ? "checkOffline" : "checkFolder"), available.length]
+  ];
+  checks.replaceChildren();
+  for (const [name, value, ok] of rows) {
+    const term = document.createElement("dt");
+    const detail = document.createElement("dd");
+    term.textContent = name;
+    detail.textContent = (ok ? "✓  " : "–  ") + (value || t("checkMissing"));
+    detail.dataset.error = String(!ok && name !== "ffmpeg");
+    checks.append(term, detail);
+  }
+  const step = !current ? "helperUpdate" : !state.binary ? "installTools" :
+    !state.folders.length ? "firstFolder" : !available.length ? "offlineFolders" : "firstDownload";
+  document.querySelector("#setup-title").textContent = t(ready ? "ready" : "setupCheck");
+  document.querySelector("#next-step").textContent = t(step) + (ready && !state.ffmpeg ? " " + t("mergeHint") : "");
+  panel.querySelector("details").open = !ready || !state.ffmpeg;
+  panel.hidden = false;
+}
+
 async function run(request) {
   document.querySelectorAll("button").forEach((button) => { button.disabled = true; });
   statusLine.dataset.error = "false";
@@ -66,9 +97,11 @@ async function run(request) {
     const reply = await chrome.runtime.sendMessage(request);
     if (!reply?.ok) throw new Error(reply?.error || t("foldersError"));
     render(reply.folders);
+    showSetup(reply);
     statusLine.dataset.error = String(!reply.binary);
     statusLine.textContent = reply.binary ? t("localBinary") + reply.binary : t("noBinary");
   } catch (error) {
+    if (request.action === "list") showSetup(null);
     statusLine.dataset.error = "true";
     statusLine.textContent = error.message;
   } finally {

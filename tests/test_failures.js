@@ -13,6 +13,7 @@ const missing = "找不到原本的資料夾，請確認磁碟已連接並重新
 
 function startWorker(storage, host, language = "zh-TW") {
   const event = { addListener() {} };
+  const installed = { addListener(fn) { this.callback = fn; } };
   const local = {
     async get(defaults) {
       return Array.isArray(defaults) ? Object.fromEntries(defaults.map(key => [key, storage[key]])) : { ...defaults, ...storage };
@@ -29,7 +30,7 @@ function startWorker(storage, host, language = "zh-TW") {
       action: { async setIcon() {}, async setTitle() {} },
       notifications: { onClicked: event, async create() {} },
       contextMenus: { onClicked: event },
-      runtime: { onConnect: event, onMessage: event, onStartup: event, onInstalled: event },
+      runtime: { onConnect: event, onMessage: event, onStartup: event, onInstalled: installed },
       storage: { local }
     }
   });
@@ -218,4 +219,15 @@ test("retry all reserves entries, skips missing URLs and continues in order afte
   assert.equal(storage.downloadFailures.length, 2);
   assert.equal(storage.downloadFailures[0].message, "offline");
   assert.equal(storage.downloadFailures[1].id, "c");
+});
+
+test("only the first installation opens Settings", () => {
+  const context = startWorker({}, null);
+  let opened = 0;
+  context.refreshMenus = async () => {};
+  context.chrome.runtime.openOptionsPage = async () => { opened++; };
+  for (const reason of ["install", "update", "chrome_update"]) {
+    context.chrome.runtime.onInstalled.callback({ reason });
+    assert.equal(opened, 1);
+  }
 });
