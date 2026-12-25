@@ -2,7 +2,7 @@
 
 **English** · [繁體中文](README.zh-TW.md)
 
-macOS · Google Chrome · 0.9.0 Beta · [MITNC-1.0](LICENSE)
+macOS · Google Chrome · 0.9.0 Beta · [MIT](LICENSE)
 
 Right-click a video page or link in Chrome and choose where to save it. Send a lecture straight to a course folder on a mounted NAS, follow the download in the toolbar, then click the title to play it. Your Mac runs [yt-dlp](https://github.com/yt-dlp/yt-dlp) locally.
 
@@ -97,4 +97,4 @@ node --test tests/test_*.js
 
 ## License
 
-[MIT + NO CLAUDE (MITNC-1.0)](LICENSE) excludes Anthropic and other parties defined in Section 2. This is a source-available license outside the OSI Open Source Definition. See the [upstream license](https://github.com/the-shop/mitnc/blob/v1.0/LICENSE). Separately installed tools such as yt-dlp and ffmpeg retain their own licenses.
+This project is licensed under the [MIT License](LICENSE). Separately installed tools such as yt-dlp and ffmpeg retain their own licenses.

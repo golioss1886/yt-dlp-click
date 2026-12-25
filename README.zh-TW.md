@@ -2,7 +2,7 @@
 
 [English](README.md) · **繁體中文**
 
-macOS · Google Chrome · 0.9.0 Beta · [MITNC-1.0](LICENSE)
+macOS · Google Chrome · 0.9.0 Beta · [MIT](LICENSE)
 
 在 Chrome 的網頁或影片連結上按右鍵，選擇 Mac 上的目的地，交給本機的 [yt-dlp](https://github.com/yt-dlp/yt-dlp) 下載。常用的子資料夾可直接點選，也能存到 Finder 已掛載的 NAS。完成後，點工具列裡的片名即可播放。
 
@@ -112,4 +112,4 @@ node --test tests/test_*.js
 
 ## 授權
 
-本專案採用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。條款排除 Anthropic 及第 2 節所定義的其他對象，屬於原始碼公開授權，未符合 OSI 的開放原始碼定義。請參閱[上游授權原文](https://github.com/the-shop/mitnc/blob/v1.0/LICENSE)。另行安裝的 yt-dlp 和 ffmpeg 各自適用原授權。
+本專案採用 [MIT 授權條款](LICENSE)。另行安裝的 yt-dlp 和 ffmpeg 各自適用原授權。
