@@ -55,6 +55,36 @@ class FolderTests(unittest.TestCase):
         with patch.object(host.shutil, "which", return_value="/usr/bin/true"), self.assertRaises(ValueError):
             host.download(self.request, lambda event: self.fail("started outside root"))
 
+    def test_retry_uses_exact_configured_path_and_rejects_missing_or_redirected_paths(self):
+        link = self.root / "moved"
+        link.symlink_to(self.outside)
+        with patch.object(host.shutil, "which", return_value="yt-dlp"), \
+                patch.object(host, "transfer", return_value={"saved": 0, "skipped": 1}) as transfer:
+            retry = dict(self.request, action="retry", folder=str(self.deep))
+            result = host.handle(retry, self.fail)
+            self.assertEqual(result["folder"], str(self.deep))
+            self.assertEqual(result["skipped"], 1)
+            for path in (link, self.root / "gone", self.outside, self.root / ".." / "其他"):
+                with self.subTest(path=path), self.assertRaises(ValueError):
+                    host.handle(dict(retry, folder=str(path)), self.fail)
+            host.edit_roots("remove", str(self.root))
+            with self.assertRaises(ValueError):
+                host.handle(retry, self.fail)
+            transfer.assert_called_once()
+
+    def test_relocate_requires_fresh_selection_and_does_not_add_a_root(self):
+        request = dict(self.request, action="relocate", folder=str(self.outside))
+        events = []
+        with patch.object(host.shutil, "which", return_value="yt-dlp"), \
+                patch.object(host, "choose_path", side_effect=[None, self.outside]), \
+                patch.object(host, "transfer", return_value={"saved": 1, "skipped": 0}) as transfer:
+            self.assertTrue(host.handle(request, events.append)["cancelled"])
+            transfer.assert_not_called()
+            result = host.handle(request, events.append)
+            self.assertEqual(result["folder"], str(self.outside))
+            self.assertEqual(events[0]["folder"], str(self.outside))
+            self.assertEqual(host.roots(), [str(self.root)])
+
     def test_only_bilibili_downloads_get_chunk_size(self):
         urls = [
             ("https://bilibili.com/video/BV1EXAMPLE00/", True),

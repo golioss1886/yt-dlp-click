@@ -30,6 +30,9 @@ function showError(message) {
 
 const showRecent = document.querySelector("#show-recent");
 const showFailures = document.querySelector("#show-failures");
+const retryAll = document.querySelector("#retry-all");
+let pending = new Set();
+let running = new Set();
 const failureList = document.querySelector("#failures");
 const failureDate = new Intl.DateTimeFormat(uiLanguage, { year: "numeric", month: "2-digit", day: "2-digit" });
 
@@ -39,12 +42,35 @@ function selectHistory(failed) {
   document.querySelector("#recent").hidden = failed;
   document.querySelector("#import").hidden = failed;
   document.querySelector("#failed").hidden = !failed;
+  retryAll.hidden = !failed || !failureList.querySelector(".retry");
 }
 showRecent.onclick = () => selectHistory(false);
 showFailures.onclick = () => selectHistory(true);
 
+async function retry(button, action, id) {
+  button.disabled = true;
+  showError("");
+  try { await nativeAction({ action, id }); }
+  catch (error) { showError(error.message); }
+  finally { updateRetryButtons(); }
+}
+
+retryAll.onclick = () => retry(retryAll, "retryAll");
+
+function updateRetryButtons() {
+  retryAll.disabled = pending.size > 0;
+  for (const row of failureList.children) {
+    const id = row.dataset.id;
+    const busy = pending.has(id);
+    for (const button of row.querySelectorAll("button:not(.copy)")) button.disabled = busy;
+    const retryButton = row.querySelector(".retry");
+    if (retryButton) retryButton.textContent = t(!busy ? "retry" : running.has(id) ? "retryBusy" : "queued");
+  }
+}
+
 function failureRow(file) {
   const row = element("li");
+  row.dataset.id = file.id;
   const when = new Date(file.time);
   const stamp = failureDate.format(when) + " " + timeFormat.format(when);
   const metadata = details(folderName(file.folder), stamp);
@@ -59,7 +85,12 @@ function failureRow(file) {
     source.rel = "noopener noreferrer";
     source.title = file.url;
     source.append(element("span", file.url, "source-url"));
-    const copy = element("button", t("copy"));
+    const again = element("button", t("retry"), "retry");
+    again.onclick = () => retry(again, "retry", file.id);
+    const change = element("button", t("relocate"));
+    change.onclick = () => retry(change, "relocate", file.id);
+    actions.append(again, change);
+    const copy = element("button", t("copy"), "copy");
     copy.onclick = async () => {
       try {
         await navigator.clipboard.writeText(file.url);
@@ -90,6 +121,8 @@ function renderFailures(items, hasNew) {
   document.querySelector("#failure-count").textContent = items.length;
   document.querySelector("#no-failures").hidden = items.length > 0;
   failureList.replaceChildren(...items.map(failureRow));
+  retryAll.hidden = document.querySelector("#failed").hidden || !items.some((file) => file.url);
+  updateRetryButtons();
   if (hasNew) {
     selectHistory(true);
     chrome.storage.local.set({ lastSeenFailureTime: items[0].time }).catch(() => {});
@@ -198,7 +231,15 @@ document.querySelector("#import").onclick = async (event) => {
 };
 const port = chrome.runtime.connect({ name: "downloads" });
 port.onMessage.addListener((message) => {
-  if (message.type === "jobs") renderJobs(message.jobs);
+  if (message.type === "jobs") {
+    const wasBusy = pending.size > 0;
+    pending = new Set(message.retrying);
+    if (wasBusy || pending.size) {
+      running = new Set(message.jobs.map((job) => job.id));
+      updateRetryButtons();
+    }
+    renderJobs(message.jobs);
+  }
   if (message.type === "historyChanged") refreshHistory();
   if (message.type === "error") showError(message.message);
 });

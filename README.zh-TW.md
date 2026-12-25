@@ -2,7 +2,7 @@
 
 [English](README.md) · **繁體中文**
 
-macOS · Google Chrome · 0.7.0 Beta · [MITNC-1.0](LICENSE)
+macOS · Google Chrome · 0.8.0 Beta · [MITNC-1.0](LICENSE)
 
 在 Chrome 的網頁或影片連結上按右鍵，選擇 Mac 上的目的地，交給本機的 [yt-dlp](https://github.com/yt-dlp/yt-dlp) 下載。常用的子資料夾可直接點選，也能存到 Finder 已掛載的 NAS。完成後，點工具列裡的片名即可播放。
 
@@ -37,6 +37,14 @@ macOS · Google Chrome · 0.7.0 Beta · [MITNC-1.0](LICENSE)
 Bilibili 影片和 `b23.tv` 分享短鏈會自動使用 `--http-chunk-size 4M` 分段下載，以處理部分影像伺服器回傳 HTTP 567 的情況。
 
 下載期間請保持 Chrome 開啟。開始、完成和失敗會顯示 Chrome 通知。若沒看到通知，可在 macOS「系統設定 → 通知」允許 Google Chrome 傳送通知。首次寫入「下載項目」等受保護位置時，macOS 可能會要求檔案存取權。
+
+## 重新下載
+
+在「失敗紀錄」點「重新下載」，就會沿用原網址與完整目的地，並套用目前的登入偏好。「全部重試」會逐筆處理有網址的紀錄。可關閉工具列面板，請保持 Chrome 開啟。
+
+NAS 離線時，可點「更換資料夾…」另選這次的下載位置。取消會保留原紀錄。另選的位置不會自動加入右鍵選單，日後要一鍵重試，目的地須在已設定的資料夾內。
+
+每次重試會重新檢查重複影片。成功下載或確認已有檔案後，該筆紀錄會自動移除。再次失敗只更新原紀錄。若網址已過期，請回影片頁重新下載。
 
 ## YouTube 登入驗證
 

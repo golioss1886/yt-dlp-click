@@ -15,7 +15,7 @@ function startWorker(storage, host, language = "zh-TW") {
   const event = { addListener() {} };
   const local = {
     async get(defaults) {
-      return Array.isArray(defaults) ? {} : { ...defaults, ...storage };
+      return Array.isArray(defaults) ? Object.fromEntries(defaults.map(key => [key, storage[key]])) : { ...defaults, ...storage };
     },
     async set(values) {
       await new Promise((resolve) => setImmediate(resolve));
@@ -147,4 +147,75 @@ test("success, duplicates and cancellations are excluded, retention is bounded",
   await assert.rejects(context.handleClick({ menuItemId, pageUrl }, { title: "新影片" }), /找不到原本/);
   assert.equal(storage.downloadFailures.length, 100);
   assert.equal(storage.downloadFailures.at(-1).id, 98);
+});
+
+function failedFile(id) {
+  return { id, time: 1, folder: "/Volumes/ExampleNAS/videos/課程/01", title: "課程 " + id,
+    url: pageUrl, message: missing };
+}
+
+test("retry reuses stored URL and destination with fresh preferences and updates the same record", async () => {
+  const file = failedFile("a");
+  const storage = { downloadFailures: [file], ageCookieBrowser: "edge", botCookieBrowser: "chrome" };
+  const context = startWorker(storage, async (request) => {
+    assert.equal(request.action, "retry");
+    assert.equal(request.folder, file.folder);
+    assert.equal(request.url, pageUrl);
+    assert.equal(request.ageCookieBrowser, "edge");
+    assert.equal(request.botCookieBrowser, "chrome");
+    throw new Error("HTTP 403");
+  });
+  await context.retryFailures({ action: "retry", id: "a", url: "https://example.org", folder: "/wrong" });
+  assert.equal(storage.downloadFailures.length, 1);
+  const updated = storage.downloadFailures[0];
+  assert.equal(updated.id, file.id);
+  assert.equal(updated.title, file.title);
+  assert.equal(updated.message, "HTTP 403");
+  assert.ok(updated.time > 1);
+  context.requestHost = async () => ({ skipped: 1, saved: 0 });
+  await context.retryFailures({ action: "retry", id: "a" });
+  assert.equal(storage.downloadFailures.length, 0);
+});
+
+test("changing folders keeps the original on cancellation and records a new destination on failure", async () => {
+  const original = failedFile("a");
+  const storage = { downloadFailures: [original] };
+  const context = startWorker(storage, async () => ({ cancelled: true }));
+  const request = { action: "relocate", id: "a" };
+  await context.retryFailures(request);
+  assert.equal(storage.downloadFailures[0], original);
+  context.requestHost = async (req, emit) => {
+    assert.equal(req.action, "relocate");
+    emit({ event: "destination", folder: "/other" });
+    throw new Error("offline");
+  };
+  await context.retryFailures(request);
+  assert.equal(storage.downloadFailures[0].folder, "/other");
+  assert.equal(storage.downloadFailures.length, 1);
+});
+
+test("retry all reserves entries, skips missing URLs and continues in order after a failure", async () => {
+  const storage = { downloadFailures: [failedFile("a"), failedFile("b"), { ...failedFile("c"), url: "" }] };
+  storage.downloadFailures[1].url = "https://example.org/video";
+  const calls = [];
+  let release;
+  const blocked = new Promise(resolve => { release = resolve; });
+  const context = startWorker(storage, async (req) => {
+    calls.push(req.url);
+    if (req.url === pageUrl) {
+      await blocked;
+      throw new Error("offline");
+    }
+    return { saved: 1, skipped: 0 };
+  });
+  const batch = context.retryFailures({ action: "retryAll" });
+  await new Promise(resolve => setImmediate(resolve));
+  await context.retryFailures({ action: "retry", id: "b" });
+  assert.deepEqual(calls, [pageUrl]);
+  release();
+  await batch;
+  assert.deepEqual(calls, [pageUrl, "https://example.org/video"]);
+  assert.equal(storage.downloadFailures.length, 2);
+  assert.equal(storage.downloadFailures[0].message, "offline");
+  assert.equal(storage.downloadFailures[1].id, "c");
 });

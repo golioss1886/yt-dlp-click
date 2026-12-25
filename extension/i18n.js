@@ -4,6 +4,13 @@ const isChinese = /^zh(?:[-_]|$)/i.test(chrome.i18n.getUILanguage());
 const uiLanguage = isChinese ? "zh-TW" : "en";
 
 const messages = {
+  retry: ["Retry", "重新下載"],
+  relocate: ["Change folder…", "更換資料夾…"],
+  retryAll: ["Retry all", "全部重試"],
+  retryBusy: ["Retrying…", "重試中…"],
+  queued: ["Queued", "排隊中"],
+  batchComplete: ["yt-dlp-click · Retries complete", "yt-dlp-click · 重試完成"],
+  batchResult: ["{0} attempted · {1} failed", "已重試 {0} 筆，失敗 {1} 筆"],
   settingsTitle: ["Settings · yt-dlp-click", "設定 · yt-dlp-click"],
   foldersTitle: ["Download folders", "下載資料夾"],
   foldersIntro: ["Add folders to Chrome’s context menu. Choose a subfolder directly or select “Browse subfolders…” to go deeper.", "把常用資料夾加入 Chrome 右鍵選單。下載時可以直接選子資料夾，也可以點「瀏覽子資料夾…」選更深的位置。"],

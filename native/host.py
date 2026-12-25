@@ -421,23 +421,38 @@ def transfer(binary, folder, url, emit, track, *, cookie_browser=""):
     return {"skipped": skipped, "saved": saved}
 
 
-def download(request, emit):
+def configured_root(request):
     root_path = request.get("root")
     if root_path not in roots():
         raise ValueError(tr("這個資料夾已從設定中移除。", "This folder was removed from Settings."))
     root = Path(root_path)
     if not root.is_dir() or root.resolve(strict=True) != root:
         raise ValueError(tr("找不到原本的資料夾，請確認磁碟已連接並重新整理。", "Folder not found. Reconnect the drive and click Refresh in Settings."))
-    url = request.get("url")
-    if not isinstance(url, str) or urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).hostname:
-        raise ValueError(tr("請選擇 HTTP 或 HTTPS 網址。", "Choose an HTTP or HTTPS URL."))
-    binary = shutil.which("yt-dlp")
-    if not binary:
-        raise ValueError(tr("找不到 yt-dlp。請先安裝 yt-dlp，再重新執行 install.command。", "Install yt-dlp, then run install.command again."))
+    return root
+
+
+def destination(request, root):
+    action = request["action"]
+    if action == "relocate":
+        # A fresh picker grants access for this attempt only. Do not register a new root.
+        return choose_path(PICK_FOLDER, tr("選擇這次重新下載的資料夾", "Choose a folder for this retry"))
+    if action == "retry":
+        # Old history entries only have an absolute path. Never create missing mounts
+        # or follow a replaced symlink, even inside an otherwise trusted folder.
+        value = request.get("folder")
+        if not isinstance(value, str) or not any(Path(value).is_relative_to(root) for root in roots()):
+            raise ValueError(tr("原位置不在已設定的資料夾內，請更換資料夾。",
+                                "The original location is no longer configured. Choose another folder."))
+        folder = Path(value)
+        if not folder.is_dir() or folder.resolve(strict=True) != folder:
+            raise ValueError(tr("找不到原本的資料夾，請重新連接磁碟或更換資料夾。",
+                                "Folder not found. Reconnect the drive or choose another folder."))
+        return folder
+
     if request["action"] == "browse":
         folder = pick_folder(root)
         if folder is None:
-            return {"cancelled": True}
+            return None
     else:
         child = request.get("child", "")
         if not isinstance(child, str) or (child and Path(child).name != child):
@@ -445,6 +460,22 @@ def download(request, emit):
         folder = (root / child).resolve(strict=True)
     if not folder.is_relative_to(root) or not folder.is_dir():
         raise ValueError(tr("請選擇已設定的資料夾或它裡面的子資料夾。", "Choose a configured folder or one of its subfolders."))
+    return folder
+
+
+def download(request, emit):
+    root = configured_root(request) if request["action"] in ("download", "browse") else None
+    url = request.get("url")
+    if not isinstance(url, str) or urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).hostname:
+        raise ValueError(tr("請選擇 HTTP 或 HTTPS 網址。", "Choose an HTTP or HTTPS URL."))
+    binary = shutil.which("yt-dlp")
+    if not binary:
+        raise ValueError(tr("找不到 yt-dlp。請先安裝 yt-dlp，再重新執行 install.command。", "Install yt-dlp, then run install.command again."))
+    folder = destination(request, root)
+    if folder is None:
+        return {"cancelled": True}
+    if request["action"] == "relocate":
+        emit({"event": "destination", "folder": str(folder)})
     if not os.access(folder, os.W_OK):
         raise ValueError(tr("無法寫入資料夾：", "Can’t write to folder ") + str(folder))
 
@@ -505,7 +536,7 @@ def dispatch(request, emit):
     if action == "remove":
         edit_roots("remove", request.get("root"))
         return {}
-    if action in ("download", "browse"):
+    if action in ("download", "browse", "retry", "relocate"):
         return download(request, emit)
     raise ValueError(tr("無法辨識這個操作。", "Unknown action."))
 

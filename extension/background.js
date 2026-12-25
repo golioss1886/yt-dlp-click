@@ -83,6 +83,7 @@ function notify(title, message) {
 }
 
 const jobs = new Map();
+const retrying = new Set();
 const popups = new Set();
 const idleTitle = chrome.i18n.getMessage("toolbarTitle");
 let iconState;
@@ -142,14 +143,14 @@ function broadcast(message) {
 
 function publishJobs() {
   updateToolbar();
-  broadcast({ type: "jobs", jobs: [...jobs.values()] });
+  broadcast({ type: "jobs", jobs: [...jobs.values()], retrying: [...retrying] });
 }
 
 chrome.runtime.onConnect.addListener((port) => {
   if (port.name !== "downloads" || port.sender?.url !== chrome.runtime.getURL("popup.html")) return;
   popups.add(port);
   port.onDisconnect.addListener(() => popups.delete(port));
-  port.postMessage({ type: "jobs", jobs: [...jobs.values()] });
+  port.postMessage({ type: "jobs", jobs: [...jobs.values()], retrying: [...retrying] });
 });
 updateToolbar();
 
@@ -243,23 +244,29 @@ async function handleClick(info, tab) {
   if (!String(info.menuItemId).startsWith("[")) return;
   const [action, root, child] = JSON.parse(info.menuItemId);
   if (action !== "download" && action !== "browse") return;
-  const id = crypto.randomUUID();
   const folder = child ? root.replace(/\/$/, "") + "/" + child : root;
-  const job = { id, folder, phase: action === "browse" ? "choosing" : "preparing", percent: null, bytes: 0 };
+  return runDownload({ action, root, child }, folder, info, tab);
+}
+
+async function runDownload(destination, folder, info, tab, previous) {
+  const id = previous?.id ?? crypto.randomUUID();
+  const choosing = ["browse", "relocate"].includes(destination.action);
+  const job = { id, folder, phase: choosing ? "choosing" : "preparing", percent: null, bytes: 0 };
   let url;
   let fallbackTitle = "";
   let videoTitle = "";
   let announced = false;
   try {
-    url = targetUrl(info);
+    url = previous?.url ?? targetUrl(info);
     if (!url) throw new Error(t("noUrl"));
-    fallbackTitle = sourceTitle(info, tab, url);
-    job.title = new URL(url).hostname;
+    fallbackTitle = previous ? previous.title : sourceTitle(info, tab, url);
+    job.title = previous?.title || new URL(url).hostname;
     jobs.set(id, job);
     publishJobs();
     const { ageCookieBrowser, botCookieBrowser } = await chrome.storage.local.get(["ageCookieBrowser", "botCookieBrowser"]).catch(() => ({}));
-    const result = await requestHost({ action, root, child, url, track: true, ageCookieBrowser, botCookieBrowser }, (event) => {
+    const result = await requestHost({ ...destination, url, track: true, ageCookieBrowser, botCookieBrowser }, (event) => {
       switch (event.event) {
+        case "destination":
         case "started":
           Object.assign(job, { folder: event.folder, phase: "preparing" });
           break;
@@ -302,6 +309,7 @@ async function handleClick(info, tab) {
       throw new Error(t("noOutput"));
     }
     if (!result.cancelled && (!result.skipped || result.saved)) notify(t("finished"), result.folder);
+    return result;
   } catch (error) {
     const message = error.message.replace(/https?:\/\/\S+/gi, (value) => httpUrl(value)?.hostname || t("url"));
     const time = Date.now();
@@ -311,13 +319,44 @@ async function handleClick(info, tab) {
       title: title.slice(0, 1000),
       url: historyUrl(url || info.linkUrl || info.pageUrl)
     };
-    await updateFailures((items) => [failure, ...items].sort((a, b) => b.time - a.time))
+    await updateFailures((items) => [failure, ...items.filter((item) => item.id !== id)].sort((a, b) => b.time - a.time))
       .catch(() => { throw new Error(message + t("saveFailed")); });
     throw error;
   } finally {
     jobs.delete(id);
     publishJobs();
   }
+}
+
+// Reserve the whole batch before the first transfer. A native port keeps the
+// worker alive even when the popup closes to show the macOS folder picker.
+async function retryFailures(request) {
+  await failureQueue.catch(() => {});
+  const { downloadFailures } = await chrome.storage.local.get({ downloadFailures: [] });
+  const all = request.action === "retryAll";
+  const batch = downloadFailures.filter((file) =>
+    (all || file.id === request.id) && httpUrl(file.url) && !retrying.has(file.id));
+  if (!batch.length) return;
+  for (const file of batch) retrying.add(file.id);
+  publishJobs();
+  let failed = 0;
+  for (const file of batch) {
+    try {
+      const destination = request.action === "relocate"
+        ? { action: "relocate" } : { action: "retry", folder: file.folder };
+      const result = await runDownload(destination, file.folder, null, null, file);
+      if (!result.cancelled) {
+        await updateFailures((items) => items.filter((item) => item.id !== file.id));
+      }
+    } catch (error) {
+      failed++;
+      if (!all) notify(t("failed"), error.message);
+    } finally {
+      retrying.delete(file.id);
+      publishJobs();
+    }
+  }
+  if (all) notify(t("batchComplete"), t("batchResult", batch.length, failed));
 }
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
@@ -333,7 +372,17 @@ chrome.runtime.onInstalled.addListener(() => refreshMenus().catch(console.warn))
 chrome.runtime.onStartup.addListener(() => refreshMenus().catch(console.warn));
 
 chrome.runtime.onMessage.addListener((request, sender, respond) => {
+  if (sender.url === chrome.runtime.getURL("popup.html") &&
+      ["retry", "retryAll", "relocate"].includes(request.action)) {
+    retryFailures(request).then(() => respond({ ok: true }),
+      (error) => respond({ ok: false, error: error.message }));
+    return true;
+  }
   if (sender.url === chrome.runtime.getURL("popup.html") && request.action === "removeFailure") {
+    if (retrying.has(request.id)) {
+      respond({ ok: false, error: t("retryBusy") });
+      return;
+    }
     updateFailures((items) => items.filter((item) => item.id !== request.id))
       .then(() => respond({ ok: true }), () => respond({ ok: false, error: t("removeFailed") }));
     return true;

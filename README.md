@@ -2,7 +2,7 @@
 
 **English** · [繁體中文](README.zh-TW.md)
 
-macOS · Google Chrome · 0.7.0 Beta · [MITNC-1.0](LICENSE)
+macOS · Google Chrome · 0.8.0 Beta · [MITNC-1.0](LICENSE)
 
 Right-click a video page or link in Chrome and choose where to save it. Send a lecture straight to a course folder on a mounted NAS, follow the download in the toolbar, then click the title to play it. Your Mac runs [yt-dlp](https://github.com/yt-dlp/yt-dlp) locally.
 
@@ -40,6 +40,14 @@ Keep Chrome open while downloading. The toolbar icon tracks the latest job. The 
 - **Duplicates** are checked in the chosen folder after metadata is available. A match skips the media download and offers playback. Files tracked since 0.3.0 can often be recognized after a rename on the same volume. Older files rely on filename or YouTube ID matching. A copy in another folder does not block a download.
 
 The helper uses yt-dlp's default format selection with `--ignore-config` and `--no-playlist`. Bilibili and related media hosts, including `b23.tv`, use `--http-chunk-size 4M` to address some HTTP 567 failures.
+
+## Retry failed downloads
+
+Open **Failures** and select **Retry** to use the saved URL and exact folder with your current sign-in preferences. **Retry all** runs entries with a URL one at a time. Keep Chrome open. Closing the popup is fine.
+
+If a drive is offline, use **Change folder…** to pick another location for this attempt. Cancel to keep the original entry. For future one-click retries, the destination must be inside a configured folder. The picker does not change your menu.
+
+Each retry checks for duplicates. Saved or already present files leave the failure list. Another error updates the same entry. If a saved link has expired, start a fresh download from the video page.
 
 ## Optional YouTube sign-in
 
